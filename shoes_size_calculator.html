@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoe Size Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+        
+        .calculator-container {
+            width: 350px;
+            padding: 30px;
+            border-radius: 20px;
+            background-color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid #4e7aff;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: #222;
+        }
+        
+        h2 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #444;
+        }
+        
+        .tab-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            width: 48%;
+            padding: 10px;
+            text-align: center;
+            background-color: #eee;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background-color: #4e7aff;
+            color: white;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        input:focus {
+            border-color: #4e7aff;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #4e7aff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #3a63d2;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f0f5ff;
+            text-align: center;
+            display: none;
+        }
+        
+        .result h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .result p {
+            font-size: 16px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h1>Shoe Size</h1>
+        <h2>Calculator</h2>
+        
+        <div class="tab-container">
+            <div class="tab active" onclick="setUnit('cm')">METRIC</div>
+            <div class="tab" onclick="setUnit('inch')">US/UK</div>
+        </div>
+        
+        <div class="input-group">
+            <label id="foot-length-label">Foot Length (cm)</label>
+            <input type="number" id="foot-length" placeholder="Enter foot length">
+        </div>
+        
+        <div class="input-group">
+            <label>Gender</label>
+            <select id="gender" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px;">
+                <option value="men">Men</option>
+                <option value="women">Women</option>
+                <option value="children">Children</option>
+            </select>
+        </div>
+        
+        <button onclick="calculateShoeSize()">CALCULATE SIZE</button>
+        
+        <div class="result" id="result">
+            <h3>Your Shoe Size</h3>
+            <p id="us-size">US: --</p>
+            <p id="eu-size">EU: --</p>
+            <p id="uk-size">UK: --</p>
+        </div>
+    </div>
+
+    <script>
+        let currentUnit = 'cm';
+        
+        function setUnit(unit) {
+            currentUnit = unit;
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector(`.tab:nth-child(${unit === 'cm' ? 1 : 2})`).classList.add('active');
+            
+            const footLengthLabel = document.getElementById('foot-length-label');
+            const footLengthInput = document.getElementById('foot-length');
+            
+            if (unit === 'cm') {
+                footLengthLabel.textContent = 'Foot Length (cm)';
+                footLengthInput.placeholder = 'Enter foot length';
+            } else {
+                footLengthLabel.textContent = 'Foot Length (inches)';
+                footLengthInput.placeholder = 'Enter foot length';
+            }
+            
+            // Hide result when changing units
+            document.getElementById('result').style.display = 'none';
+        }
+        
+        function calculateShoeSize() {
+            const footLength = parseFloat(document.getElementById('foot-length').value);
+            const gender = document.getElementById('gender').value;
+            
+            if (isNaN(footLength) || footLength <= 0) {
+                alert('Please enter a valid foot length');
+                return;
+            }
+            
+            // Convert inches to cm if needed
+            const lengthInCm = currentUnit === 'inch' ? footLength * 2.54 : footLength;
+            
+            let usSize, euSize, ukSize;
+            
+            if (gender === 'men') {
+                usSize = (lengthInCm / 0.67) - 18;
+                ukSize = usSize - 0.5;
+                euSize = ukSize + 33;
+            } else if (gender === 'women') {
+                usSize = (lengthInCm / 0.67) - 16.5;
+                ukSize = usSize - 2;
+                euSize = ukSize + 33;
+            } else { // children
+                usSize = (lengthInCm / 0.67) - 12;
+                ukSize = usSize - 0.5;
+                euSize = ukSize + 32;
+            }
+            
+            // Round to nearest 0.5
+            usSize = Math.round(usSize * 2) / 2;
+            ukSize = Math.round(ukSize * 2) / 2;
+            euSize = Math.round(euSize);
+            
+            document.getElementById('us-size').textContent = `US: ${usSize.toFixed(1)}`;
+            document.getElementById('uk-size').textContent = `UK: ${ukSize.toFixed(1)}`;
+            document.getElementById('eu-size').textContent = `EU: ${euSize.toFixed(0)}`;
+            
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"9d47622bf92ff9d1","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}},"version":"2025.9.1","token":"5070e21320304a1ba2b0a42ce9682840"}' crossorigin="anonymous"></script>
+</body>
+</html>
